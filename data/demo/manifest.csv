@@ -1,0 +1,9 @@
+sample_id,clean_path,noisy_path,noise_path,dataset,split,noise_type,snr_db,speaker_id
+demo_0000_white_-5db,data/demo/clean/demo_0000_white_-5db_clean.wav,data/demo/noisy/demo_0000_white_-5db_noisy.wav,data/demo/noise/demo_0000_white_-5db_noise.wav,synthetic_demo,test,white,-5,synthetic_spk_0
+demo_0001_fan_-5db,data/demo/clean/demo_0001_fan_-5db_clean.wav,data/demo/noisy/demo_0001_fan_-5db_noisy.wav,data/demo/noise/demo_0001_fan_-5db_noise.wav,synthetic_demo,test,fan,-5,synthetic_spk_1
+demo_0002_cafe_-5db,data/demo/clean/demo_0002_cafe_-5db_clean.wav,data/demo/noisy/demo_0002_cafe_-5db_noisy.wav,data/demo/noise/demo_0002_cafe_-5db_noise.wav,synthetic_demo,test,cafe,-5,synthetic_spk_2
+demo_0003_babble_-5db,data/demo/clean/demo_0003_babble_-5db_clean.wav,data/demo/noisy/demo_0003_babble_-5db_noisy.wav,data/demo/noise/demo_0003_babble_-5db_noise.wav,synthetic_demo,test,babble,-5,synthetic_spk_0
+demo_0004_white_0db,data/demo/clean/demo_0004_white_0db_clean.wav,data/demo/noisy/demo_0004_white_0db_noisy.wav,data/demo/noise/demo_0004_white_0db_noise.wav,synthetic_demo,test,white,0,synthetic_spk_1
+demo_0005_fan_0db,data/demo/clean/demo_0005_fan_0db_clean.wav,data/demo/noisy/demo_0005_fan_0db_noisy.wav,data/demo/noise/demo_0005_fan_0db_noise.wav,synthetic_demo,test,fan,0,synthetic_spk_2
+demo_0006_cafe_0db,data/demo/clean/demo_0006_cafe_0db_clean.wav,data/demo/noisy/demo_0006_cafe_0db_noisy.wav,data/demo/noise/demo_0006_cafe_0db_noise.wav,synthetic_demo,test,cafe,0,synthetic_spk_0
+demo_0007_babble_0db,data/demo/clean/demo_0007_babble_0db_clean.wav,data/demo/noisy/demo_0007_babble_0db_noisy.wav,data/demo/noise/demo_0007_babble_0db_noise.wav,synthetic_demo,test,babble,0,synthetic_spk_1

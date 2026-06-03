@@ -1,0 +1,44 @@
+experiment:
+  name: demo_baseline_benchmark
+  seed: 42
+  sample_rate: 16000
+
+data:
+  manifest: data/demo/manifest.csv
+
+output:
+  root: results/demo_baseline_benchmark
+  save_enhanced_audio: true
+
+models:
+  - name: noisy_input
+    type: identity
+
+  - name: spectral_subtraction
+    type: spectral_subtraction
+    n_fft: 512
+    hop_length: 128
+    noise_frames: 8
+    oversubtract: 1.25
+    spectral_floor: 0.03
+
+  - name: wiener_filter
+    type: wiener_filter
+    n_fft: 512
+    hop_length: 128
+    noise_frames: 8
+    spectral_floor: 0.02
+
+metrics:
+  reference_based:
+    - snr
+    - snr_improvement
+    - segmental_snr
+    - si_sdr
+    - si_sdr_improvement
+    - log_spectral_distance
+  optional:
+    - pesq
+    - stoi
+    - dnsmos
+    - speaker_embedding_similarity

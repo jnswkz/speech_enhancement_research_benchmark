@@ -1,0 +1,58 @@
+# Template for connecting public checkpoints / official inference scripts.
+# Keep all models under the same manifest, sample rate, and metrics to make the comparison fair.
+
+experiment:
+  name: public_checkpoint_benchmark
+  seed: 42
+  sample_rate: 16000
+
+data:
+  manifest: data/processed/eval_manifest.csv
+
+output:
+  root: results/public_checkpoint_benchmark
+  save_enhanced_audio: true
+
+models:
+  - name: spectral_subtraction
+    type: spectral_subtraction
+    n_fft: 512
+    hop_length: 128
+    noise_frames: 8
+    oversubtract: 1.25
+
+  - name: wave_u_net_public_ckpt
+    type: external_command
+    command: "python external/Wave-U-Net/infer.py --input {input} --output {output} --checkpoint checkpoints/wave_u_net.pt"
+    expected_sample_rate: 16000
+
+  - name: cmgan_public_ckpt
+    type: external_command
+    command: "python external/CMGAN/infer.py --input {input} --output {output} --ckpt checkpoints/cmgan.pt"
+    expected_sample_rate: 16000
+
+  - name: mp_senet_or_rwsa_mambaunet
+    type: external_command
+    command: "python external/MPSENet/infer.py --input {input} --output {output} --config external/MPSENet/config.yaml --ckpt checkpoints/mp_senet.pt"
+    expected_sample_rate: 16000
+
+  - name: diffusion_sgmse_udiffse_subset
+    type: external_command
+    command: "python external/SGMSE/inference.py --test_dir {input_dir} --enhanced_dir {output_dir} --ckpt checkpoints/sgmse.ckpt"
+    expected_sample_rate: 16000
+    note: "Use on a subset because diffusion inference can be slow."
+
+metrics:
+  reference_based:
+    - snr
+    - snr_improvement
+    - segmental_snr
+    - si_sdr
+    - si_sdr_improvement
+    - log_spectral_distance
+  optional:
+    - pesq
+    - stoi
+    - estoi
+    - dnsmos
+    - speaker_embedding_similarity

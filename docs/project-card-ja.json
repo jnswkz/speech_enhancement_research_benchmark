@@ -1,0 +1,35 @@
+{
+  "project_url": "https://github.com/<your-github-id>/speech-enhancement-research-benchmark",
+  "project_name": "実環境ノイズ下における深層学習音声強調モデルの比較評価",
+  "project_purpose": "実環境ノイズ下で音声強調モデルの性能がどのように変化するかを明らかにするため、複数の深層学習モデルを同一条件で比較評価するベンチマーク基盤を構築しました。単にノイズ除去性能だけを見るのではなく、音質、明瞭度、話者特徴の保持、推論コストを含めて総合的に分析し、用途別に適したモデル選定の指針を作ることを目的としています。",
+  "project_description": "本研究では、現実環境に近いノイズ条件で単一チャネル音声強調モデルを比較するための実験パイプラインを実装しました。音声データの正規化、SNR別ノイズ付与、metadata作成、baseline推論、評価指標計算、CSV集計、図表生成までを自動化しています。比較対象として、Spectral Subtraction / Wiener Filter をbaselineにし、Wave-U-Net、U-Net / Hybrid U-Net、CMGAN、MP-SENet / RWSA-MambaUNet、SGMSE+ / UDiffSE などを同じ評価条件に接続できるadapter構成にしました。",
+  "focus_points": [
+    "前処理・SNR条件・評価指標を統一したbenchmark pipelineとして設計",
+    "内部ドメインと外部ドメイン、ノイズ種類、SNRレベルごとに集計可能",
+    "音質・明瞭度・話者性保持・推論コストのトレードオフを分析",
+    "Spectral Subtraction と Wiener Filter をbaselineとして実装",
+    "synthetic demo dataset と再現可能な実行コマンドを用意",
+    "enhanced audio、CSV、図表、spectrogram を自動生成"
+  ],
+  "technologies": [
+    "Python",
+    "PyTorch",
+    "torchaudio",
+    "librosa",
+    "scipy",
+    "NumPy",
+    "pandas",
+    "Matplotlib",
+    "PESQ",
+    "STOI / ESTOI",
+    "DNSMOS",
+    "SpeechBrain / ECAPA-TDNN",
+    "YAML",
+    "Git",
+    "Docker",
+    "TensorBoard / Weights & Biases"
+  ],
+  "team_size": "1人",
+  "role": "研究テーマ設計、関連研究調査、データ前処理、baseline実装、深層学習モデルadapter設計、評価指標実装、実験管理、結果分析、レポート作成を担当しました。",
+  "development_period": "約4か月（16週間）"
+}
