@@ -1,78 +1,127 @@
-# Speech Enhancement Research Benchmark
+# Speech Enhancement Benchmark in Real-World Noisy Environments
 
-**研究テーマ:** 実環境ノイズ下における深層学習ベース音声強調モデルの比較評価  
-**Student:** Nguyen Huu Lam Giang / 23520408  
-**Supervisor:** TS. Ha Minh Tan
+**Student:** Nguyen Huu Lam Giang - 23520408  
+**Supervisor:** Dr. Ha Minh Tan  
+**Project title:** A Comparative Evaluation of Deep Learning Models for Speech Enhancement in Real-World Noisy Environments
 
-このリポジトリは、卒業研究「現実環境ノイズにおける音声強調モデルの比較評価」を進めていることが分かるように作成した、再現可能な研究用コードベースです。単にモデルを動かすだけではなく、データ準備、SNR別ノイズ付与、baseline推論、評価指標計算、結果集計、図表生成までを一つの benchmark pipeline として整理しています。
+## Overview
 
-## 研究の狙い
+This repository provides a reproducible benchmark pipeline for single-channel speech enhancement under noisy conditions. The current implementation focuses on the end-to-end experimental framework: preparing demo data, mixing speech with different noise types and SNR levels, running baseline enhancement methods, computing evaluation metrics, generating CSV summaries, and visualizing results.
 
-現実環境では、ノイズは非定常・多様・時間変化し、学習データと評価データの分布がずれることがあります。そのため、本研究では複数の音声強調モデルを同一条件で評価し、PESQ/STOI/SI-SDR/SNR/DNSMOS/話者性保持/推論コストなどの観点から、用途別にどのモデルが適しているかを分析します。
+The project is designed so that deep learning models with public checkpoints or official inference scripts can be connected later through a common adapter interface. This keeps data preparation, metric calculation, and reporting consistent across all compared models.
 
-## 実装済みの内容
+## Implemented Features
 
-- synthetic demo dataset 生成: clean speech 風信号、white/fan/cafe/babble noise、SNR別 noisy audio
-- baseline model: `identity`, `spectral_subtraction`, `wiener_filter`
-- external model adapter: Wave-U-Net / CMGAN / MP-SENet / RWSA-MambaUNet / SGMSE+ / UDiffSE などの公開checkpointや外部スクリプトを差し替えるための共通インターフェース
-- metrics: SNR, SNR improvement, Segmental SNR, SI-SDR, SI-SDR improvement, Log Spectral Distance
-- optional metrics: PESQ, STOI/ESTOI, DNSMOS, speaker embedding similarity は依存ライブラリ導入後に拡張可能
-- result reporting: CSV集計、noise type / SNR / model 別 summary、bar chart、heatmap
-- portfolio用の日本語説明: `docs/project-card-ja.md`
+- Synthetic demo dataset with clean, noise, and noisy audio samples.
+- Noise types: `white`, `fan`, `cafe`, and `babble`.
+- SNR conditions: `-5 dB` and `0 dB`.
+- Baseline enhancement methods:
+  - `noisy_input`
+  - `spectral_subtraction`
+  - `wiener_filter`
+- Implemented metrics:
+  - SNR
+  - SNR improvement
+  - Segmental SNR
+  - SI-SDR
+  - SI-SDR improvement
+  - Log Spectral Distance
+  - Real-time factor and inference time
+- Demo results under `results/demo_baseline_benchmark/`, including:
+  - file-level metrics
+  - model-level summaries
+  - summaries by noise type and SNR
+  - enhanced audio samples
+  - plots and spectrogram visualizations
+- External model adapter design for models such as Wave-U-Net, CMGAN, MP-SENet, RWSA-MambaUNet, SGMSE+, and UDiffSE.
 
-## ディレクトリ構成
+## Repository Structure
 
 ```text
-speech_enhancement_research_benchmark/
-├── configs/                 # 実験設定 YAML
-├── data/                    # データ配置場所、demo manifest
-├── docs/                    # 研究計画、モデル候補、portfolio説明
-├── experiments/             # 実験メモ、run log
-├── notebooks/               # 分析notebook置き場
-├── results/                 # benchmark結果、enhanced wav、図表
-├── scripts/                 # 実行しやすいwrapper script
-├── src/se_research/         # メインPython package
-└── tests/                   # 基本metricの単体テスト
+configs/                 Experiment configuration files
+data/                    Demo data and manifest files
+docs/                    Research notes, metric notes, and adapter documentation
+experiments/             Experiment logs
+notebooks/               Placeholder for analysis notebooks
+results/                 Benchmark outputs, enhanced audio, CSV files, and plots
+scripts/                 Helper scripts
+src/se_research/         Main Python package
+tests/                   Basic unit tests for metrics
 ```
 
-## セットアップ
+## Installation
+
+Create and activate a virtual environment:
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\Scripts\activate
+source .venv/bin/activate
+```
+
+Install dependencies:
+
+```bash
 pip install -r requirements.txt
 pip install -e .
 ```
 
-`pesq`, `pystoi`, `torch`, `torchaudio`, `speechbrain` は研究本番用の optional dependency です。まずは最小構成で demo benchmark が動くようにしています。
-
-## Demo benchmark の実行
+To run unit tests, install `pytest` first:
 
 ```bash
-# 1. synthetic demo dataset を作成
-python -m se_research.cli create-demo --out data/demo --samples 12 --duration 2.0
-
-# 2. baseline benchmark を実行
-python -m se_research.cli run --config configs/demo_benchmark.yaml
-
-# 3. 結果を集計して図表を作成
-python -m se_research.cli summarize --metrics results/demo_baseline_benchmark/metrics.csv --out results/demo_baseline_benchmark
+pip install pytest
+pytest -q
 ```
 
-生成される主な成果物:
+## Running the Demo Benchmark
+
+Generate the synthetic demo dataset:
+
+```bash
+python -m se_research.cli create-demo --out data/demo --samples 12 --duration 2.0
+```
+
+Run the configured baseline benchmark:
+
+```bash
+python -m se_research.cli run --config configs/demo_benchmark.yaml
+```
+
+Summarize metrics and generate plots:
+
+```bash
+python -m se_research.cli summarize \
+  --metrics results/demo_baseline_benchmark/metrics.csv \
+  --out results/demo_baseline_benchmark
+```
+
+The main outputs are:
 
 ```text
 results/demo_baseline_benchmark/
-├── enhanced/                # モデルごとの強調後音声
-├── metrics.csv              # file-level metric
-├── summary_by_model.csv     # model-level summary
-├── summary_by_noise_snr.csv # noise type / SNR別 summary
-└── plots/                   # bar chart, heatmap
+├── enhanced/                 Enhanced audio files by model
+├── metrics.csv               File-level metric results
+├── summary_by_model.csv      Model-level summary
+├── summary_by_noise_snr.csv  Summary by noise type and SNR condition
+└── plots/                    Bar charts, heatmaps, and spectrograms
 ```
 
-## 外部モデルを接続する方法
+## Current Demo Results
 
-公開checkpointや論文公式実装を使う場合は、`configs/research_models_template.yaml` の `external_command` を編集します。
+Based on `summary_by_model.csv`, the current demo benchmark produces the following average results:
+
+| Model | Average SNR Improvement | Average SI-SDR Improvement | Average RTF |
+|---|---:|---:|---:|
+| noisy_input | 0.000 dB | 0.000 dB | 0.000017 |
+| spectral_subtraction | 2.946 dB | -3.430 dB | 0.005550 |
+| wiener_filter | 2.908 dB | -2.580 dB | 0.003523 |
+
+The two traditional baselines improve SNR by about 2.9 dB on the demo set. However, SI-SDR decreases in several cases, showing that noise reduction can introduce signal distortion. This supports the main motivation of the project: speech enhancement models should be evaluated using multiple complementary metrics rather than a single score.
+
+## Connecting External Deep Learning Models
+
+Deep learning models with public checkpoints or official inference scripts can be connected through the `external_command` mechanism in `configs/research_models_template.yaml`.
+
+Example:
 
 ```yaml
 models:
@@ -81,16 +130,18 @@ models:
     command: "python external/CMGAN/infer.py --input {input} --output {output} --ckpt checkpoints/cmgan.pt"
 ```
 
-この形式にすると、本benchmark側は入力wavと出力wavだけを管理し、各モデルの実装差分を adapter に閉じ込められます。これにより、公平な評価条件、同じmetric計算、同じsummary生成を保てます。
+The benchmark pipeline passes an input WAV file to the external command and expects an enhanced output WAV file. After that, the same metric and reporting pipeline is applied, which helps keep comparisons fair and reproducible.
 
-## 研究で追加する予定の項目
+## Planned Extensions
 
-- VoiceBank-DEMAND / DNS Challenge / LibriSpeech + DEMAND/ESC-50 の manifest builder
-- PESQ, STOI/ESTOI, DNSMOS の full metric integration
-- ECAPA-TDNN embedding による話者性保持評価
-- Wave-U-Net, U-Net/Hybrid U-Net, CMGAN, MP-SENet/RWSA-MambaUNet, SGMSE+/UDiffSE の adapter追加
-- real-time factor、GPU memory、FLOPs、parameter count の自動計測
+- Add manifest builders for VoiceBank-DEMAND, DNS Challenge, and LibriSpeech combined with DEMAND or ESC-50 noise.
+- Integrate full perceptual and intelligibility metrics such as PESQ, STOI/ESTOI, and DNSMOS.
+- Add speaker identity preservation metrics using ECAPA-TDNN or x-vector embeddings.
+- Connect public checkpoints or official inference scripts for Wave-U-Net, CMGAN, MP-SENet, RWSA-MambaUNet, SGMSE+, and UDiffSE.
+- Measure deployment-oriented metrics such as parameter count, FLOPs, GPU/CPU memory usage, and real-time factor on consistent hardware.
 
-## 使い方の位置づけ
+## Notes on the Current Scope
 
-このコードベースは「研究が進行中であること」を見せるための skeleton ではありますが、baseline benchmark は実際に実行できます。深層学習モデル本体は外部実装・公開checkpointの接続前提にしてあり、後からモデルを増やしても同じ評価pipelineで比較できます。
+The current codebase is a working benchmark skeleton with reproducible demo data, traditional baselines, metrics, result files, and plots. The deep learning models are not fully integrated yet; they are represented through the adapter design and should be added with official checkpoints or external inference scripts in future experiments.
+
+Before rerunning the benchmark on another machine, make sure all dependencies in `requirements.txt` are installed.
